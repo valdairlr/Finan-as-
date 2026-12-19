@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FinançaPro — Controle de Gastos & Bancos</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <script src="[https://cdn.jsdelivr.net/npm/chart.js](https://cdn.jsdelivr.net/npm/chart.js)"></script>
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+  <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap)" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -67,7 +67,7 @@
         </div>
         <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm"><span id="filterResultCount" class="font-medium">0 movimentações encontradas</span><div class="flex flex-wrap items-center gap-4"><span class="text-emerald-600 font-semibold">Entradas: <span id="filterIncomeSum">R$ 0,00</span></span><span class="text-rose-600 font-semibold">Saídas: <span id="filterExpenseSum">R$ 0,00</span></span><span class="font-bold">Saldo do filtro: <span id="filterBalanceSum">R$ 0,00</span></span></div></div>
       </div>
-      <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="bg-slate-50 dark:bg-slate-800/60 text-slate-50500/60 text-slate-500 text-xs uppercase"><th class="py-3.5 px-5 font-semibold">Data</th><th class="py-3.5 px-5 font-semibold">Descrição</th><th class="py-3.5 px-5 font-semibold">Categoria</th><th class="py-3.5 px-5 font-semibold">Banco</th><th class="py-3.5 px-5 font-semibold text-right">Valor</th><th class="py-3.5 px-5 font-semibold text-center">Ações</th></tr></thead><tbody id="transactionsBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody></table></div><div id="emptyTransactionsState" class="hidden py-14 px-4 text-center text-slate-500">Nenhuma movimentação encontrada.</div>
+      <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 text-xs uppercase"><th class="py-3.5 px-5 font-semibold">Data</th><th class="py-3.5 px-5 font-semibold">Descrição</th><th class="py-3.5 px-5 font-semibold">Categoria</th><th class="py-3.5 px-5 font-semibold">Banco</th><th class="py-3.5 px-5 font-semibold text-right">Valor</th><th class="py-3.5 px-5 font-semibold text-center">Ações</th></tr></thead><tbody id="transactionsBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody></table></div><div id="emptyTransactionsState" class="hidden py-14 px-4 text-center text-slate-500">Nenhuma movimentação encontrada.</div>
     </section>
     <footer class="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 border-t border-slate-200 dark:border-slate-800 pt-6"><p>Dados salvos no navegador (localStorage).</p><div class="flex items-center gap-4"><button type="button" onclick="resetToSampleData()" class="hover:text-emerald-600">Restaurar dados de exemplo</button><button type="button" onclick="confirmClearAllData()" class="hover:text-rose-600">Limpar tudo</button></div></footer>
   </div>
