@@ -4,21 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FinançaPro — Controle de Gastos & Bancos</title>
-  <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#059669" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <style id="tailwind-fallback">
-    body { background-color: #f8fafc; color: #0f172a; font-family: Inter, system-ui, -apple-system, sans-serif; }
-    .bg-emerald-600 { background-color: #059669; color: #fff; }
-    .text-emerald-600 { color: #059669; }
-    .text-rose-600 { color: #e11d48; }
-    .bg-amber-100 { background-color: #fef3c7; color: #92400e; }
-    .bg-emerald-100 { background-color: #d1fae5; color: #065f46; }
-  </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,39 +23,533 @@
     .dark ::-webkit-scrollbar-thumb { background: #475569; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
-    @keyframes slideInRight { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
-    .animate-toast { animation: slideInRight 0.3s ease-out forwards; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 font-sans antialiased">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24">
+    <!-- Cabeçalho -->
     <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-white">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" /></svg>
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-white font-bold text-lg">
+          R$
         </div>
         <div>
           <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">FinançaPro</h1>
           <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Controle de gastos, bancos, cartões e histórico</p>
         </div>
       </div>
+
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
         <button type="button" id="btnNewTx" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-all active:scale-95">Nova Movimentação</button>
         <button type="button" id="btnNewBank" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm shadow-sm transition-all active:scale-95">Adicionar Banco / Cartão</button>
-        <button type="button" onclick="exportCSV()" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-sm font-medium">Exportar CSV</button>
-        <button type="button" onclick="document.getElementById('importCsvInput').click()" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-emerald-600 dark:text-emerald-400 text-sm font-medium">Importar CSV</button>
-        <input type="file" id="importCsvInput" accept=".csv" class="hidden" onchange="importCSV(event)" />
-        <button type="button" onclick="toggleTheme()" id="themeToggleBtn" title="Alternar Modo Claro/Escuro" class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300"><span id="sunIcon" class="hidden">☀️</span><span id="moonIcon">🌙</span></button>
+        <button type="button" id="btnExportCsv" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-sm font-medium">Exportar CSV</button>
+        <button type="button" id="btnImportCsv" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-emerald-600 dark:text-emerald-400 text-sm font-medium">Importar CSV</button>
+        <input type="file" id="importCsvInput" accept=".csv,text/csv" class="hidden" />
+        <button type="button" id="themeToggleBtn" title="Alternar Modo Claro/Escuro" class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300">
+          <span id="sunIcon" class="hidden">☀️</span>
+          <span id="moonIcon">🌙</span>
+        </button>
       </div>
     </header>
 
+    <!-- Cards de Resumo -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-8">
       <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 shadow-md border border-slate-800">
         <span class="text-sm font-medium text-slate-300">Saldo Total em Contas</span>
         <div id="totalBalanceDisplay" class="text-3xl font-bold tracking-tight mt-2">R$ 0,00</div>
-        <p id="totalBanksCount" class="text-xs text-slate-400 mt-2">Soma das contas cadastradas</p>
+        <p id="totalBanksCount" class="text-xs text-slate-400 mt-2">0 contas cadastradas</p>
       </div>
       <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm border border-slate-200 dark:border-slate-800">
         <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Receitas (Filtro Atual)</span>
         <div id="totalIncomeDisplay" class="text-3xl font-bold text-emerald-600 dark:text-emerald-400 tracking-tight mt-2">R$ 0,00</div>
-        <p class="text-xs text-slate-400 mt-2">Entradas correspondentes
+        <p class="text-xs text-slate-400 mt-2">Entradas correspondentes à busca</p>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm border border-slate-200 dark:border-slate-800">
+        <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Despesas (Filtro Atual)</span>
+        <div id="totalExpenseDisplay" class="text-3xl font-bold text-rose-600 dark:text-rose-400 tracking-tight mt-2">R$ 0,00</div>
+        <p class="text-xs text-slate-400 mt-2">Saídas correspondentes à busca</p>
+      </div>
+    </section>
+
+    <!-- Bancos e Cartões -->
+    <section class="mb-8">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Meus Bancos e Cartões</h2>
+        <button type="button" id="btnNewBankInline" class="text-sm font-medium text-emerald-600 dark:text-emerald-400 hover:underline">+ Novo banco / cartão</button>
+      </div>
+      <div id="banksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Gráficos -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-8">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm border border-slate-200 dark:border-slate-800">
+        <h2 class="text-base font-semibold mb-4">Despesas por Categoria (Filtro Atual)</h2>
+        <div class="h-64"><canvas id="categoryChart"></canvas></div>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm border border-slate-200 dark:border-slate-800">
+        <h2 class="text-base font-semibold mb-4">Saldo / Fatura por Banco ou Cartão</h2>
+        <div class="h-64"><canvas id="bankChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Movimentações -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm border border-slate-200 dark:border-slate-800 mb-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-lg font-semibold">Movimentações e Parcelas</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Clique no status para alternar entre Pago e Pendente.</p>
+        </div>
+        <button type="button" id="btnClearFilters" class="self-start md:self-auto px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800">Limpar filtros</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
+        <input type="text" id="filterSearch" placeholder="Pesquisar movimentação..." class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        <select id="filterBank" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          <option value="">Todos os bancos/cartões</option>
+        </select>
+        <select id="filterType" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          <option value="">Todas (Receitas e Despesas)</option>
+          <option value="income">Apenas Receitas</option>
+          <option value="expense">Apenas Despesas</option>
+        </select>
+        <select id="filterStatus" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          <option value="">Todos os status</option>
+          <option value="paid">Apenas Pagos</option>
+          <option value="pending">Apenas Pendentes</option>
+        </select>
+        <select id="filterCategory" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          <option value="">Todas as categorias</option>
+          <option>Alimentação</option>
+          <option>Transporte</option>
+          <option>Moradia</option>
+          <option>Saúde</option>
+          <option>Lazer</option>
+          <option>Salário</option>
+          <option>Investimentos</option>
+          <option>Outros</option>
+        </select>
+      </div>
+
+      <div id="filterSummary" class="text-xs text-slate-500 dark:text-slate-400 mb-3">0 movimentações encontradas</div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-xs uppercase">
+              <th class="py-3 pr-3">Data</th>
+              <th class="py-3 px-3">Descrição</th>
+              <th class="py-3 px-3">Categoria</th>
+              <th class="py-3 px-3">Banco / Cartão</th>
+              <th class="py-3 px-3">Status</th>
+              <th class="py-3 px-3 text-right">Valor</th>
+              <th class="py-3 pl-3 text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="txTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Rodapé de dados -->
+    <footer class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <span>Dados salvos no navegador (localStorage).</span>
+      <div class="flex items-center gap-2">
+        <button type="button" id="btnRestoreDemo" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Restaurar dados de exemplo</button>
+        <button type="button" id="btnClearAll" class="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40">Limpar tudo</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal Movimentação -->
+  <div id="txModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <form id="txForm" class="animate-fade-in w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Nova Movimentação</h3>
+        <button type="button" data-close="txModal" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl leading-none">×</button>
+      </div>
+      <input type="text" id="txDesc" required placeholder="Descrição (ex: Mercado, Salário)" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+      <div class="grid grid-cols-2 gap-3">
+        <input type="number" id="txAmount" step="0.01" min="0.01" required placeholder="Valor (ex: 150.00)" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        <input type="date" id="txDate" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <select id="txType" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          <option value="expense">Despesa</option>
+          <option value="income">Receita</option>
+        </select>
+        <select id="txStatus" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          <option value="paid">Pago</option>
+          <option value="pending">Pendente</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <select id="txCategory" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          <option>Alimentação</option>
+          <option>Transporte</option>
+          <option>Moradia</option>
+          <option>Saúde</option>
+          <option>Lazer</option>
+          <option>Salário</option>
+          <option>Investimentos</option>
+          <option>Outros</option>
+        </select>
+        <select id="txBank" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></select>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close="txModal" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">Cancelar</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Salvar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Banco / Cartão -->
+  <div id="bankModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <form id="bankForm" class="animate-fade-in w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Adicionar Banco / Cartão</h3>
+        <button type="button" data-close="bankModal" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl leading-none">×</button>
+      </div>
+      <input type="text" id="bankName" required placeholder="Nome (ex: Nubank, Itaú)" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+      <select id="bankType" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+        <option value="Conta Corrente">Conta Corrente</option>
+        <option value="Cartão de Crédito">Cartão de Crédito</option>
+        <option value="Carteira">Carteira</option>
+      </select>
+      <input type="number" id="bankBalance" step="0.01" required placeholder="Saldo inicial (ex: 1000.00)" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close="bankModal" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">Cancelar</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Adicionar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'financapro_state_v1';
+    const THEME_KEY = 'financapro_theme_v1';
+
+    const DEMO_STATE = {
+      banks: [
+        { id: 'b1', name: 'Nubank', type: 'Conta Corrente', balance: 2450.00 },
+        { id: 'b2', name: 'Inter Crédito', type: 'Cartão de Crédito', balance: -680.50 }
+      ],
+      transactions: [
+        { id: 't1', date: '2026-12-05', description: 'Salário Mensal', category: 'Salário', bankId: 'b1', type: 'income', status: 'paid', amount: 4500.00 },
+        { id: 't2', date: '2026-12-10', description: 'Supermercado', category: 'Alimentação', bankId: 'b2', type: 'expense', status: 'paid', amount: 680.50 },
+        { id: 't3', date: '2026-12-22', description: 'Aluguel', category: 'Moradia', bankId: 'b1', type: 'expense', status: 'pending', amount: 1800.00 }
+      ]
+    };
+
+    let state = loadState();
+    let categoryChart = null;
+    let bankChart = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEMO_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          banks: Array.isArray(parsed.banks) ? parsed.banks : [],
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+        };
+      } catch {
+        return structuredClone(DEMO_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Erro ao salvar no localStorage:', e);
+      }
+    }
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
+      document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+      try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch {}
+      renderCharts(getFilteredTransactions());
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      if (id === 'txModal') {
+        populateBankSelects();
+        document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
+      }
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function populateBankSelects() {
+      const txBank = document.getElementById('txBank');
+      const filterBank = document.getElementById('filterBank');
+      const prevFilter = filterBank.value;
+
+      txBank.innerHTML = state.banks.length
+        ? state.banks.map(b => `<option value="${b.id}">${b.name}</option>`).join('')
+        : '<option value="">Sem banco cadastrado</option>';
+
+      filterBank.innerHTML = '<option value="">Todos os bancos/cartões</option>' +
+        state.banks.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      filterBank.value = state.banks.some(b => b.id === prevFilter) ? prevFilter : '';
+    }
+
+    function getFilteredTransactions() {
+      const search = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const bankId = document.getElementById('filterBank').value;
+      const type = document.getElementById('filterType').value;
+      const status = document.getElementById('filterStatus').value;
+      const category = document.getElementById('filterCategory').value;
+
+      return state.transactions.filter(t => {
+        const bankName = (state.banks.find(b => b.id === t.bankId)?.name || '').toLowerCase();
+        const matchesSearch = !search ||
+          t.description.toLowerCase().includes(search) ||
+          t.category.toLowerCase().includes(search) ||
+          bankName.includes(search) ||
+          String(t.amount).includes(search);
+        return matchesSearch &&
+          (!bankId || t.bankId === bankId) &&
+          (!type || t.type === type) &&
+          (!status || t.status === status) &&
+          (!category || t.category === category);
+      });
+    }
+
+    function render() {
+      populateBankSelects();
+
+      // Bancos
+      const banksGrid = document.getElementById('banksGrid');
+      if (!state.banks.length) {
+        banksGrid.innerHTML = '<div class="col-span-full rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-sm text-slate-500">Nenhum banco ou cartão cadastrado.</div>';
+      } else {
+        banksGrid.innerHTML = state.banks.map(b => `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex items-start justify-between gap-3">
+            <div>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${b.type}</span>
+              <h3 class="text-base font-bold mt-0.5">${b.name}</h3>
+              <p class="text-xl font-bold mt-2 ${b.balance < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${formatBRL(b.balance)}</p>
+            </div>
+            <button type="button" data-delete-bank="${b.id}" class="text-xs text-rose-500 hover:underline">Remover</button>
+          </div>
+        `).join('');
+      }
+
+      const totalBalance = state.banks.reduce((acc, b) => acc + Number(b.balance || 0), 0);
+      document.getElementById('totalBalanceDisplay').textContent = formatBRL(totalBalance);
+      document.getElementById('totalBanksCount').textContent = `${state.banks.length} ${state.banks.length === 1 ? 'conta cadastrada' : 'contas cadastradas'}`;
+
+      // Movimentações filtradas
+      const filtered = getFilteredTransactions();
+      const income = filtered.filter(t => t.type === 'income').reduce((a, t) => a + t.amount, 0);
+      const expense = filtered.filter(t => t.type === 'expense').reduce((a, t) => a + t.amount, 0);
+      document.getElementById('totalIncomeDisplay').textContent = formatBRL(income);
+      document.getElementById('totalExpenseDisplay').textContent = formatBRL(expense);
+      document.getElementById('filterSummary').textContent = `${filtered.length} movimentações encontradas • Saldo do filtro: ${formatBRL(income - expense)}`;
+
+      const tbody = document.getElementById('txTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">Nenhuma movimentação encontrada.</td></tr>';
+      } else {
+        tbody.innerHTML = filtered.map(t => {
+          const bank = state.banks.find(b => b.id === t.bankId);
+          const isPaid = t.status === 'paid';
+          return `
+            <tr>
+              <td class="py-3 pr-3 whitespace-nowrap">${t.date}</td>
+              <td class="py-3 px-3 font-medium">${t.description}</td>
+              <td class="py-3 px-3">${t.category}</td>
+              <td class="py-3 px-3">${bank ? bank.name : '—'}</td>
+              <td class="py-3 px-3">
+                <button type="button" data-toggle-tx="${t.id}" class="px-2.5 py-1 rounded-full text-xs font-semibold ${isPaid ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'}">
+                  ${isPaid ? 'Pago' : 'Pendente'}
+                </button>
+              </td>
+              <td class="py-3 px-3 text-right font-semibold whitespace-nowrap ${t.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                ${t.type === 'income' ? '+' : '-'} ${formatBRL(t.amount)}
+              </td>
+              <td class="py-3 pl-3 text-right">
+                <button type="button" data-delete-tx="${t.id}" class="text-xs text-rose-500 hover:underline">Excluir</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderCharts(filtered);
+    }
+
+    function renderCharts(filtered) {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#334155';
+
+      const byCat = {};
+      filtered.filter(t => t.type === 'expense').forEach(t => {
+        byCat[t.category] = (byCat[t.category] || 0) + Number(t.amount || 0);
+      });
+
+      if (categoryChart) categoryChart.destroy();
+      categoryChart = new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(byCat),
+          datasets: [{ data: Object.values(byCat), backgroundColor: ['#059669', '#0ea5e9', '#f59e0b', '#e11d48', '#8b5cf6', '#64748b'] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } } } }
+      });
+
+      if (bankChart) bankChart.destroy();
+      bankChart = new Chart(document.getElementById('bankChart'), {
+        type: 'bar',
+        data: {
+          labels: state.banks.map(b => b.name),
+          datasets: [{
+            label: 'Saldo (R$)',
+            data: state.banks.map(b => Number(b.balance || 0)),
+            backgroundColor: state.banks.map(b => b.balance < 0 ? '#e11d48' : '#059669'),
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor } },
+            y: { ticks: { color: textColor } }
+          }
+        }
+      });
+    }
+
+    function exportCSV() {
+      const header = ['data', 'descricao', 'categoria', 'banco', 'tipo', 'status', 'valor'];
+      const rows = state.transactions.map(t => {
+        const bank = state.banks.find(b => b.id === t.bankId)?.name || '';
+        return [t.date, t.description, t.category, bank, t.type, t.status, t.amount]
+          .map(v => `"${String(v ?? '').replaceAll('"', '""')}"`).join(';');
+      });
+      const csv = '\uFEFF' + [header.join(';'), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `financapro-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV exportado com sucesso.');
+    }
+
+    function importCSV(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result || '').split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) return showToast('CSV vazio ou inválido.');
+        const sep = lines[0].includes(';') ? ';' : ',';
+        let imported = 0;
+
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+          const [date, description, category, bankName, typeRaw, statusRaw, amountRaw] = cols;
+          const amount = Number(String(amountRaw || '').replace(',', '.'));
+          if (!description || Number.isNaN(amount)) continue;
+
+          let bank = state.banks.find(b => b.name.toLowerCase() === String(bankName || '').toLowerCase());
+          if (!bank && bankName) {
+            bank = { id: 'b_' + Date.now() + '_' + i, name: bankName, type: 'Conta Corrente', balance: 0 };
+            state.banks.push(bank);
+          }
+          const type = typeRaw === 'income' ? 'income' : 'expense';
+          const status = statusRaw === 'pending' ? 'pending' : 'paid';
+          state.transactions.unshift({
+            id: 't_' + Date.now() + '_' + i,
+            date: date || new Date().toISOString().slice(0, 10),
+            description,
+            category: category || 'Outros',
+            bankId: bank?.id || state.banks[0]?.id || '',
+            type,
+            status,
+            amount: Math.abs(amount)
+          });
+          imported++;
+        }
+
+        saveState();
+        render();
+        showToast(`${imported} movimentações importadas.`);
+        event.target.value = '';
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedDark = localStorage.getItem(THEME_KEY) === 'dark';
+      applyTheme(savedDark);
+
+      document.getElementById('btnNewTx').addEventListener('click', () => openModal('txModal'));
+      document.getElementById('btnNewBank').addEventListener('click', () => openModal('bankModal'));
+      document.getElementById('btnNewBankInline').addEventListener('click', () => openModal('bankModal'));
+      document.getElementById('btnExportCsv').addEventListener('click', exportCSV);
+      document.getElementById('btnImportCsv').addEventListener('click', () => document.getElementById('importCsvInput').click());
+      document.getElementById('importCsvInput').addEventListener('change', importCSV);
+      document.getElementById('themeToggleBtn').addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+
+      document.getElementById('txForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const amount = Number(document.getElementById('txAmount').value);
+        const type = document.getElementById('txType').value;
+        const bankId = document.getElementById('txBank').value;
+        const tx = {
+          id: 't_' + Date.now(),
+          date: document.getElementById('txDate').value,
+          description: document.getElementById('txDesc').value.trim(),
+          category: document.getElementById('txCategory').value,
+          bankId,
+          type,
+          status: document.getElementById('txStatus').value,
+          amount
+        };
+        state.transactions.unshift(tx);
+        const bank = state.banks.find(b => b.id === bankId);
+        if (bank) bank.balance = Number(bank.balance || 0) + (type === 'income' ? amount : -amount);
+        saveState();
+        render();
+        closeModal('txModal');
+        e.target.reset();
+        showToast('Movimentação salva.');
+      });
+
+      document.getElementById('bankForm').
