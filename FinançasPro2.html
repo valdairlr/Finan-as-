@@ -4,7 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FinançaPro — Controle de Gastos & Bancos</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <style id="tailwind-fallback">
+    body { background-color: #f8fafc; color: #0f172a; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    .bg-emerald-600 { background-color: #059669; color: #fff; }
+    .text-emerald-600 { color: #059669; }
+    .text-rose-600 { color: #e11d48; }
+    .bg-amber-100 { background-color: #fef3c7; color: #92400e; }
+    .bg-emerald-100 { background-color: #d1fae5; color: #065f46; }
+  </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -57,160 +71,4 @@
       <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm border border-slate-200 dark:border-slate-800">
         <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Receitas (Filtro Atual)</span>
         <div id="totalIncomeDisplay" class="text-3xl font-bold text-emerald-600 dark:text-emerald-400 tracking-tight mt-2">R$ 0,00</div>
-        <p class="text-xs text-slate-400 mt-2">Entradas correspondentes à busca</p>
-      </div>
-      <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm border border-slate-200 dark:border-slate-800">
-        <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Despesas (Filtro Atual)</span>
-        <div id="totalExpenseDisplay" class="text-3xl font-bold text-rose-600 dark:text-rose-400 tracking-tight mt-2">R$ 0,00</div>
-        <p class="text-xs text-slate-400 mt-2">Saídas correspondentes à busca</p>
-      </div>
-    </section>
-
-    <section class="mb-8">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Meus Bancos e Cartões</h2>
-        <button type="button" onclick="openBankModal()" class="text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">+ Novo banco / cartão</button>
-      </div>
-      <div id="banksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-    </section>
-
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-      <div class="rounded-2xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-800">
-        <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">Despesas por Categoria (Filtro Atual)</h3>
-        <div class="relative h-64 w-full flex items-center justify-center"><canvas id="categoryChart"></canvas><p id="categoryChartEmpty" class="hidden text-sm text-slate-400">Nenhuma despesa para exibir neste filtro.</p></div>
-      </div>
-      <div class="rounded-2xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-800">
-        <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">Saldo / Fatura por Banco ou Cartão</h3>
-        <div class="relative h-64 w-full flex items-center justify-center"><canvas id="bankChart"></canvas><p id="bankChartEmpty" class="hidden text-sm text-slate-400">Adicione bancos ou cartões para visualizar o gráfico.</p></div>
-      </div>
-    </section>
-
-    <section class="rounded-2xl bg-white dark:bg-slate-900 shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-      <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Movimentações e Parcelas</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Clique no status para alternar entre Pago e Pendente.</p>
-          </div>
-          <button type="button" onclick="clearFilters()" class="text-xs font-semibold text-slate-500 hover:text-emerald-600">Limpar filtros</button>
-        </div>
-        <div class="relative mb-4">
-          <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Pesquisar movimentação (ex: aluguel, mercado, nubank, 150)..." class="w-full px-4 pr-10 py-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-emerald-500 outline-none text-sm" />
-          <button type="button" onclick="document.getElementById('searchInput').value=''; applyFilters();" id="clearSearchBtn" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400">✕</button>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <select id="filterBank" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"><option value="all">Todos os bancos/cartões</option></select>
-          <select id="filterType" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"><option value="all">Todas (Receitas e Despesas)</option><option value="income">Apenas Receitas</option><option value="expense">Apenas Despesas</option></select>
-          <select id="filterStatus" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"><option value="all">Todos os status</option><option value="paid">Apenas Pagos</option><option value="pending">Apenas Pendentes</option></select>
-          <select id="filterCategory" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"><option value="all">Todas as categorias</option><option value="Alimentação">Alimentação</option><option value="Transporte">Transporte</option><option value="Moradia">Moradia</option><option value="Saúde">Saúde</option><option value="Lazer">Lazer</option><option value="Salário">Salário</option><option value="Investimentos">Investimentos</option><option value="Outros">Outros</option></select>
-          <input type="month" id="filterMonth" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-        </div>
-        <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-          <span id="filterResultCount" class="font-medium">0 movimentações encontradas</span>
-          <div class="flex flex-wrap items-center gap-4">
-            <span class="text-emerald-600 font-semibold">Entradas: <span id="filterIncomeSum">R$ 0,00</span></span>
-            <span class="text-rose-600 font-semibold">Saídas: <span id="filterExpenseSum">R$ 0,00</span></span>
-            <span class="font-bold">Saldo do filtro: <span id="filterBalanceSum">R$ 0,00</span></span>
-          </div>
-        </div>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 text-xs uppercase">
-              <th class="py-3.5 px-5 font-semibold">Data</th>
-              <th class="py-3.5 px-5 font-semibold">Descrição</th>
-              <th class="py-3.5 px-5 font-semibold">Categoria</th>
-              <th class="py-3.5 px-5 font-semibold">Banco / Cartão</th>
-              <th class="py-3.5 px-5 font-semibold">Status</th>
-              <th class="py-3.5 px-5 font-semibold text-right">Valor</th>
-              <th class="py-3.5 px-5 font-semibold text-center">Ações</th>
-            </tr>
-          </thead>
-          <tbody id="transactionsBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
-        </table>
-      </div>
-      <div id="emptyTransactionsState" class="hidden py-14 px-4 text-center text-slate-500">Nenhuma movimentação encontrada.</div>
-    </section>
-
-    <footer class="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 border-t border-slate-200 dark:border-slate-800 pt-6">
-      <p>Dados salvos no navegador (localStorage).</p>
-      <div class="flex items-center gap-4">
-        <button type="button" onclick="resetToSampleData()" class="hover:text-emerald-600">Restaurar dados de exemplo</button>
-        <button type="button" onclick="confirmClearAllData()" class="hover:text-rose-600">Limpar tudo</button>
-      </div>
-    </footer>
-  </div>
-
-  <!-- Modal Banco / Cartão -->
-  <div id="bankModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-in">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="bankModalTitle" class="text-lg font-bold">Adicionar Banco / Cartão</h3>
-        <button type="button" onclick="closeBankModal()">✕</button>
-      </div>
-      <form id="bankForm" onsubmit="saveBank(event)" class="space-y-4">
-        <input type="hidden" id="bankId" />
-        <div>
-          <label class="block text-xs font-medium text-slate-500 mb-1">Tipo</label>
-          <select id="bankKind" onchange="toggleCreditFields()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-            <option value="account">Conta Bancária</option>
-            <option value="credit">Cartão de Crédito</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-500 mb-1">Nome</label>
-          <input type="text" id="bankName" required placeholder="Ex: Nubank, Itaú, Visa..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-        </div>
-        <div id="accountBalanceWrap">
-          <label class="block text-xs font-medium text-slate-500 mb-1">Saldo Inicial (R$)</label>
-          <input type="number" step="0.01" id="bankInitialBalance" value="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-        </div>
-        <div id="creditFieldsWrap" class="hidden grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-500 mb-1">Limite (R$)</label>
-            <input type="number" step="0.01" min="0" id="bankCreditLimit" value="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-500 mb-1">Dia de Vencimento</label>
-            <input type="number" min="1" max="31" id="bankDueDay" value="10" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-500 mb-2">Instituição Bancária / Bandeira</label>
-          <div class="grid grid-cols-5 gap-2" id="bankInstitutionPicker"></div>
-        </div>
-        <input type="hidden" id="bankInstitution" value="other" />
-        <input type="hidden" id="bankColor" value="#10B981" />
-        <div class="flex justify-end gap-2 pt-3">
-          <button type="button" onclick="closeBankModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm bg-emerald-600 text-white font-semibold">Salvar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Movimentação -->
-  <div id="transactionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-in">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="transactionModalTitle" class="text-lg font-bold">Nova Movimentação</h3>
-        <button type="button" onclick="closeTransactionModal()">✕</button>
-      </div>
-      <form id="transactionForm" onsubmit="saveTransaction(event)" class="space-y-4">
-        <input type="hidden" id="txId" />
-        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
-          <button type="button" id="btnTypeExpense" onclick="setTxType('expense')" class="py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 text-rose-600">Despesa</button>
-          <button type="button" id="btnTypeIncome" onclick="setTxType('income')" class="py-2 rounded-lg text-sm font-semibold text-slate-500">Receita</button>
-        </div>
-        <input type="hidden" id="txType" value="expense" />
-        <input type="text" id="txDescription" required placeholder="Descrição" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-        <div class="grid grid-cols-2 gap-3">
-          <input type="number" step="0.01" min="0.01" id="txAmount" required placeholder="Valor total ou da parcela" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          <input type="date" id="txDate" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <select id="txCategory" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-            <option value="Alimentação">Alimentação</option>
-            <option value="Transporte">Transporte</option>
-            <option value="Moradia">
+        <p class="text-xs text-slate-400 mt-2">Entradas correspondentes
