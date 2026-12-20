@@ -27,7 +27,6 @@
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 font-sans antialiased">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24">
-    <!-- Cabeçalho -->
     <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-white font-bold text-lg">
@@ -52,7 +51,6 @@
       </div>
     </header>
 
-    <!-- Cards de Resumo -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-8">
       <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 shadow-md border border-slate-800">
         <span class="text-sm font-medium text-slate-300">Saldo Total em Contas</span>
@@ -71,7 +69,6 @@
       </div>
     </section>
 
-    <!-- Bancos e Cartões -->
     <section class="mb-8">
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Meus Bancos e Cartões</h2>
@@ -80,7 +77,6 @@
       <div id="banksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- Gráficos -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-8">
       <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm border border-slate-200 dark:border-slate-800">
         <h2 class="text-base font-semibold mb-4">Despesas por Categoria (Filtro Atual)</h2>
@@ -92,7 +88,6 @@
       </div>
     </section>
 
-    <!-- Movimentações -->
     <section class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm border border-slate-200 dark:border-slate-800 mb-6">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
         <div>
@@ -150,7 +145,6 @@
       </div>
     </section>
 
-    <!-- Rodapé de dados -->
     <footer class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
       <span>Dados salvos no navegador (localStorage).</span>
       <div class="flex items-center gap-2">
@@ -165,7 +159,7 @@
     <form id="txForm" class="animate-fade-in w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-xl border border-slate-200 dark:border-slate-800 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold">Nova Movimentação</h3>
-        <button type="button" data-close="txModal" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl leading-none">×</button>
+        <button type="button" data-close="txModal" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl leading-none">&times;</button>
       </div>
       <input type="text" id="txDesc" required placeholder="Descrição (ex: Mercado, Salário)" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
       <div class="grid grid-cols-2 gap-3">
@@ -207,7 +201,7 @@
     <form id="bankForm" class="animate-fade-in w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-xl border border-slate-200 dark:border-slate-800 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold">Adicionar Banco / Cartão</h3>
-        <button type="button" data-close="bankModal" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl leading-none">×</button>
+        <button type="button" data-close="bankModal" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl leading-none">&times;</button>
       </div>
       <input type="text" id="bankName" required placeholder="Nome (ex: Nubank, Itaú)" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
       <select id="bankType" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
@@ -223,7 +217,6 @@
     </form>
   </div>
 
-  <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm shadow-lg"></div>
 
   <script>
@@ -242,6 +235,8 @@
       ]
     };
 
+    const cloneData = (obj) => JSON.parse(JSON.stringify(obj));
+
     let state = loadState();
     let categoryChart = null;
     let bankChart = null;
@@ -249,14 +244,14 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEMO_STATE);
+        if (!raw) return cloneData(DEMO_STATE);
         const parsed = JSON.parse(raw);
         return {
           banks: Array.isArray(parsed.banks) ? parsed.banks : [],
           transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
         };
       } catch {
-        return structuredClone(DEMO_STATE);
+        return cloneData(DEMO_STATE);
       }
     }
 
@@ -274,6 +269,7 @@
 
     function showToast(msg) {
       const el = document.getElementById('toast');
+      if (!el) return;
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(showToast._t);
@@ -282,8 +278,8 @@
 
     function applyTheme(isDark) {
       document.documentElement.classList.toggle('dark', isDark);
-      document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
-      document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+      document.getElementById('sunIcon')?.classList.toggle('hidden', !isDark);
+      document.getElementById('moonIcon')?.classList.toggle('hidden', isDark);
       try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch {}
       renderCharts(getFilteredTransactions());
     }
@@ -293,7 +289,8 @@
       if (!m) return;
       if (id === 'txModal') {
         populateBankSelects();
-        document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
+        const dateInput = document.getElementById('txDate');
+        if (dateInput && !dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
       }
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -321,11 +318,11 @@
     }
 
     function getFilteredTransactions() {
-      const search = document.getElementById('filterSearch').value.trim().toLowerCase();
-      const bankId = document.getElementById('filterBank').value;
-      const type = document.getElementById('filterType').value;
-      const status = document.getElementById('filterStatus').value;
-      const category = document.getElementById('filterCategory').value;
+      const search = (document.getElementById('filterSearch')?.value || '').trim().toLowerCase();
+      const bankId = document.getElementById('filterBank')?.value || '';
+      const type = document.getElementById('filterType')?.value || '';
+      const status = document.getElementById('filterStatus')?.value || '';
+      const category = document.getElementById('filterCategory')?.value || '';
 
       return state.transactions.filter(t => {
         const bankName = (state.banks.find(b => b.id === t.bankId)?.name || '').toLowerCase();
@@ -345,7 +342,6 @@
     function render() {
       populateBankSelects();
 
-      // Bancos
       const banksGrid = document.getElementById('banksGrid');
       if (!state.banks.length) {
         banksGrid.innerHTML = '<div class="col-span-full rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-sm text-slate-500">Nenhum banco ou cartão cadastrado.</div>';
@@ -366,10 +362,9 @@
       document.getElementById('totalBalanceDisplay').textContent = formatBRL(totalBalance);
       document.getElementById('totalBanksCount').textContent = `${state.banks.length} ${state.banks.length === 1 ? 'conta cadastrada' : 'contas cadastradas'}`;
 
-      // Movimentações filtradas
       const filtered = getFilteredTransactions();
-      const income = filtered.filter(t => t.type === 'income').reduce((a, t) => a + t.amount, 0);
-      const expense = filtered.filter(t => t.type === 'expense').reduce((a, t) => a + t.amount, 0);
+      const income = filtered.filter(t => t.type === 'income').reduce((a, t) => a + Number(t.amount || 0), 0);
+      const expense = filtered.filter(t => t.type === 'expense').reduce((a, t) => a + Number(t.amount || 0), 0);
       document.getElementById('totalIncomeDisplay').textContent = formatBRL(income);
       document.getElementById('totalExpenseDisplay').textContent = formatBRL(expense);
       document.getElementById('filterSummary').textContent = `${filtered.length} movimentações encontradas • Saldo do filtro: ${formatBRL(income - expense)}`;
@@ -407,6 +402,7 @@
     }
 
     function renderCharts(filtered) {
+      if (typeof Chart === 'undefined') return;
       const isDark = document.documentElement.classList.contains('dark');
       const textColor = isDark ? '#cbd5e1' : '#334155';
 
@@ -552,4 +548,79 @@
         showToast('Movimentação salva.');
       });
 
-      document.getElementById('bankForm').
+      document.getElementById('bankForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.banks.push({
+          id: 'b_' + Date.now(),
+          name: document.getElementById('bankName').value.trim(),
+          type: document.getElementById('bankType').value,
+          balance: Number(document.getElementById('bankBalance').value || 0)
+        });
+        saveState();
+        render();
+        closeModal('bankModal');
+        e.target.reset();
+        showToast('Banco/cartão adicionado.');
+      });
+
+      document.getElementById('txTableBody').addEventListener('click', e => {
+        const toggleId = e.target.closest('[data-toggle-tx]')?.dataset.toggleTx;
+        if (toggleId) {
+          const tx = state.transactions.find(t => t.id === toggleId);
+          if (tx) {
+            tx.status = tx.status === 'paid' ? 'pending' : 'paid';
+            saveState();
+            render();
+          }
+          return;
+        }
+        const deleteId = e.target.closest('[data-delete-tx]')?.dataset.deleteTx;
+        if (deleteId) {
+          state.transactions = state.transactions.filter(t => t.id !== deleteId);
+          saveState();
+          render();
+          showToast('Movimentação excluída.');
+        }
+      });
+
+      document.getElementById('banksGrid').addEventListener('click', e => {
+        const id = e.target.closest('[data-delete-bank]')?.dataset.deleteBank;
+        if (!id) return;
+        state.banks = state.banks.filter(b => b.id !== id);
+        saveState();
+        render();
+        showToast('Banco/cartão removido.');
+      });
+
+      ['filterSearch', 'filterBank', 'filterType', 'filterStatus', 'filterCategory'].forEach(id => {
+        document.getElementById(id).addEventListener('input', render);
+        document.getElementById(id).addEventListener('change', render);
+      });
+
+      document.getElementById('btnClearFilters').addEventListener('click', () => {
+        ['filterSearch', 'filterBank', 'filterType', 'filterStatus', 'filterCategory'].forEach(id => {
+          document.getElementById(id).value = '';
+        });
+        render();
+      });
+
+      document.getElementById('btnRestoreDemo').addEventListener('click', () => {
+        state = cloneData(DEMO_STATE);
+        saveState();
+        render();
+        showToast('Dados de exemplo restaurados.');
+      });
+
+      document.getElementById('btnClearAll').addEventListener('click', () => {
+        if (!confirm('Apagar todos os bancos e movimentações?')) return;
+        state = { banks: [], transactions: [] };
+        saveState();
+        render();
+        showToast('Dados limpos.');
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>
